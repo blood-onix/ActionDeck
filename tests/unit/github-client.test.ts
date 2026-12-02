@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createGitHubClient, loadDashboard, loadWorkflowHistory } from "../../src/github/client/github-client";
+import { createGitHubClient, loadDashboard, loadWorkflowHistory, loadWorkflowInventory } from "../../src/github/client/github-client";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -112,5 +112,33 @@ describe("GitHub client retry policy", () => {
     expect(result.partial).toBe(true);
     expect(fetch).toHaveBeenCalledTimes(2);
     expect(requestUrls.every((url) => !/\/actions\/workflows\/\d+\/runs/.test(url))).toBe(true);
+  });
+});
+
+describe("workflow inventory", () => {
+  it("reads every page so workflows past the first 100 are not mislabelled local-only", async () => {
+    const workflow = (id: number) => ({
+      id, path: `.github/workflows/w-${id}.yml`, name: `w-${id}`, state: "active", html_url: `https://github.com/acme/demo/w/${id}`,
+    });
+    const page = (ids: number[], next?: string) => new Response(JSON.stringify({ total_count: 102, workflows: ids.map(workflow) }), {
+      status: 200,
+      headers: {
+        "content-type": "application/json",
+        ...(next ? { link: `<${next}>; rel="next"` } : {}),
+      },
+    });
+    const fetch = vi.fn()
+      .mockResolvedValueOnce(page(Array.from({ length: 100 }, (_, index) => index + 1), "https://api.github.com/repos/acme/demo/actions/workflows?per_page=100&page=2"))
+      .mockResolvedValueOnce(page([101, 102]));
+    vi.stubGlobal("fetch", fetch);
+
+    const inventory = await loadWorkflowInventory(createGitHubClient("test-token"), {
+      id: "repo", owner: "acme", repo: "demo", remoteName: "origin", workspaceFolderUri: "file:///repo",
+    });
+
+    expect(fetch).toHaveBeenCalledTimes(2);
+    expect(inventory.workflows).toHaveLength(102);
+    expect(inventory.workflows.at(-1)).toMatchObject({ id: 102, path: ".github/workflows/w-102.yml" });
+    expect(inventory.partial).toBe(false);
   });
 });
