@@ -731,10 +731,10 @@
     "@testing-library/react": "^16.2.0",
     "@types/mocha": "^10.0.10",
     "@types/node": "^22.13.10",
-    "@types/react": "^19.0.10",
+    "@types/react": "^19.3.3",
     "@types/react-dom": "^19.0.4",
     "@types/vscode": "^1.96.0",
-    "@vitejs/plugin-react": "^6.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
     "@vscode/test-cli": "^0.0.15",
     "@vscode/test-electron": "^3.1.0",
     "@vscode/vsce": "^4.1.1",
@@ -743,8 +743,8 @@
     "ovsx": "^1.4.0",
     "tailwindcss": "^4.0.12",
     "typescript": "^5.7.3",
-    "vite": "^8.3.8",
-    "vitest": "^5.1.1"
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
   },
   "overrides": {
     "mocha": "^12.0.3",
