@@ -687,7 +687,7 @@ export function registerDashboardCommands(
           local,
           remote.workflows,
           runs.runs,
-          remote.partial || runs.partial,
+          remote.partial,
           historyAccess,
           subscriptionStore.listModes(activeContext.id),
         ),

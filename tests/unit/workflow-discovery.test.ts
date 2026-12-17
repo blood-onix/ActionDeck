@@ -26,6 +26,18 @@ describe("workflow discovery projections", () => {
     expect(data.workflows.find((workflow) => workflow.path.endsWith("workflow-3.yml"))?.availability).toBe("local_only");
   });
 
+  it("does not label unmatched local workflows local-only when the remote inventory is incomplete", () => {
+    const data = buildDashboard(
+      { id: "repo", owner: "acme", repo: "demo", remoteName: "origin", workspaceFolderUri: "file:///repo" },
+      [makeWorkflow(1), makeWorkflow(3)],
+      [makeRemoteWorkflow(1)],
+      [makeRun({ id: 100, workflowId: 1 })],
+      true,
+    );
+    expect(data.workflows.find((workflow) => workflow.workflowId === 1)?.availability).toBe("synced");
+    expect(data.workflows.find((workflow) => workflow.path.endsWith("workflow-3.yml"))?.availability).toBe("run_info_not_loaded");
+  });
+
   it("does not infer never-run from a bounded repository run page", () => {
     const data = buildDashboard(
       { id: "repo", owner: "acme", repo: "demo", remoteName: "origin", workspaceFolderUri: "file:///repo" },

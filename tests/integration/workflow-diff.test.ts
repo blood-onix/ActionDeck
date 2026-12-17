@@ -34,7 +34,7 @@ suite("Workflow YAML comment-preserving diff", () => {
   });
 
   test("registers the actiondeck-proposal text document scheme without auto-applying or committing", async () => {
-    const extension = vscode.extensions.getExtension("rtlabs.actiondeck");
+    const extension = vscode.extensions.getExtension("owlsmith.actiondeck");
     assert.ok(extension);
     await extension.activate();
     const commands = await vscode.commands.getCommands(true);

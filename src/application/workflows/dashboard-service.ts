@@ -10,12 +10,13 @@ export function buildDashboard(
   remote: readonly RemoteWorkflow[],
   runs: readonly WorkflowRunRecord[],
   /**
-   * True when only the first page of runs/inventory was fetched (GitHub has more).
-   * This is the normal case for active repositories and is NOT a staleness signal:
-   * workflows whose latest run falls outside the window are reported as
-   * `run_info_not_loaded`, everything else is `synced`.
+   * True when the remote workflow inventory is known to be incomplete (GitHub reported more
+   * workflows than were returned). A local workflow with no remote match is then not proof that
+   * the workflow is unpushed, so it is not labelled `local_only` (which disables Trigger).
+   * A truncated *run* page is the normal case for active repositories and is NOT passed here:
+   * workflows whose latest run falls outside the window are reported as `run_info_not_loaded`.
    */
-  _truncated: boolean,
+  inventoryPartial: boolean,
   historyAccess?: "access_restricted" | "auth_or_org_required" | "partial_stale",
   notificationModes: ReadonlyMap<number, SubscriptionMode> = new Map(),
 ) {
@@ -29,7 +30,7 @@ export function buildDashboard(
     const run = remoteWorkflow ? runs.find((candidate) => candidate.workflowId === remoteWorkflow.id) : undefined;
     const history = remoteWorkflow ? runs.filter((candidate) => candidate.workflowId === remoteWorkflow.id) : [];
     const availability = localWorkflow?.diagnostic ? "invalid_yaml"
-      : !remoteWorkflow ? "local_only"
+      : !remoteWorkflow ? (inventoryPartial ? "run_info_not_loaded" : "local_only")
       : remoteWorkflow.state !== "active" ? "disabled"
       : historyAccess === "access_restricted" || historyAccess === "auth_or_org_required" ? "access_restricted"
       : historyAccess === "partial_stale" ? "partial_stale"

@@ -16,7 +16,7 @@ suite("Workspace lifecycle & scheduler disposal", () => {
     lease.dispose();
     scheduler.dispose();
 
-    const extension = vscode.extensions.getExtension("rtlabs.actiondeck");
+    const extension = vscode.extensions.getExtension("owlsmith.actiondeck");
     assert.ok(extension);
     await extension.activate();
     assert.strictEqual(extension.isActive, true);

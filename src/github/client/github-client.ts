@@ -54,20 +54,30 @@ export async function loadWorkflowInventory(
   signal?: AbortSignal,
 ) {
   try {
-    const response = await client.rest.actions.listRepoWorkflows({
+    // GitHub lists every workflow the repository has ever registered (other branches, deleted
+    // files included), so large repositories routinely exceed one page. A workflow missing from
+    // this inventory would be mislabelled Local-Only, so read every page.
+    const workflows: RemoteWorkflow[] = [];
+    let totalCount = 0;
+    for await (const response of client.paginate.iterator(client.rest.actions.listRepoWorkflows, {
       owner: context.owner, repo: context.repo, per_page: 100,
       request: { retries: 1, retryAfter: 0.01, ...(signal ? { signal } : {}) },
-    });
-    const workflows: RemoteWorkflow[] = response.data.workflows.map((workflow) => ({
-      id: workflow.id,
-      path: workflow.path.replace(/^\//, ""),
-      name: workflow.name,
-      state: workflow.state,
-      htmlUrl: workflow.html_url,
-    }));
+    })) {
+      totalCount = Math.max(totalCount, response.data.total_count);
+      // paginate.iterator unwraps each page to the `workflows` array, keeping `total_count` on it.
+      for (const workflow of response.data) {
+        workflows.push({
+          id: workflow.id,
+          path: workflow.path.replace(/^\//, ""),
+          name: workflow.name,
+          state: workflow.state,
+          htmlUrl: workflow.html_url,
+        });
+      }
+    }
     return {
       workflows,
-      partial: response.data.total_count > workflows.length,
+      partial: totalCount > workflows.length,
     };
   } catch (error) {
     throw classifyGitHubError(error);
