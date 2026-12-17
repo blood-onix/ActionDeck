@@ -8,7 +8,7 @@ import { isWorkflowDocument } from "../../src/host/providers/workflow-codelens";
 
 suite("ActionDeck workflow Companion entry points", () => {
   test("registers editor commands and title-menu contributions", async () => {
-    const extension = vscode.extensions.getExtension("rtlabs.actiondeck");
+    const extension = vscode.extensions.getExtension("owlsmith.actiondeck");
     assert.ok(extension);
     await extension.activate();
     const commands = await vscode.commands.getCommands(true);
@@ -34,7 +34,7 @@ suite("ActionDeck workflow Companion entry points", () => {
   });
 
   test("provides CodeLens for a workflow file and observes unsaved document edits", async () => {
-    const extension = vscode.extensions.getExtension("rtlabs.actiondeck");
+    const extension = vscode.extensions.getExtension("owlsmith.actiondeck");
     assert.ok(extension);
     await extension.activate();
 

@@ -4,7 +4,7 @@ import { createDashboardPanel } from "../../src/host/webviews/panel-factory";
 
 suite("ActionDeck dashboard panel", () => {
   test("opens a script-enabled panel with packaged assets and a restrictive CSP", () => {
-    const extension = vscode.extensions.getExtension("rtlabs.actiondeck");
+    const extension = vscode.extensions.getExtension("owlsmith.actiondeck");
     assert.ok(extension);
     const panel = createDashboardPanel({ extensionUri: extension.extensionUri }, {
       "dashboard.load": async () => ({ workflows: [] }),

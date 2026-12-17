@@ -3,7 +3,7 @@ import * as vscode from "vscode";
 
 suite("Copilot tools registration & disposal", () => {
   test("registers read-only and guarded execution tools when vscode.lm is available", async () => {
-    const extension = vscode.extensions.getExtension("rtlabs.actiondeck");
+    const extension = vscode.extensions.getExtension("owlsmith.actiondeck");
     assert.ok(extension);
     await extension.activate();
     if (vscode.lm && Array.isArray(vscode.lm.tools)) {

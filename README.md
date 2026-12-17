@@ -131,4 +131,4 @@ Found a bug or have an idea? [Open an issue](https://github.com/blood-onix/Actio
 
 ## License
 
-[MIT](LICENSE) © RT Labs
+[MIT](LICENSE) © Owlsmith

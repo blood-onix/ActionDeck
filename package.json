@@ -3,7 +3,7 @@
   "displayName": "ActionDeck",
   "description": "Mission control for GitHub Actions: dashboard, run inspection, logs, workflow dispatch, release plans and approvals — without leaving VS Code.",
   "version": "0.1.0",
-  "publisher": "rtlabs",
+  "publisher": "owlsmith",
   "icon": "media/actiondeck-icon.png",
   "license": "MIT",
   "repository": {
